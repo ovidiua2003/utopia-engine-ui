@@ -598,12 +598,13 @@ function render(){renderSplash();const f=document.activeElement,fa=f&&f.dataset&
   if(c&&c.state==='won'&&P.cstate!=='won'){const sc=document.querySelector('#stage .scene');if(sc){sc.classList.remove('won');pulse(sc,'kill',1000);setTimeout(()=>sc.classList.add('won'),900)}}
   if(S.mode==='over'&&P.mode!=='over'){if(S.over&&S.over.kind==='win')fx('win');const n=document.querySelector('#stage .cnt');if(n){const to=+n.dataset.to,t0=performance.now();n.parentNode.classList.add('cnt');const st=t=>{const k=Math.min(1,(t-t0)/900);n.textContent=Math.round(to*(1-(1-k)**3));if(k<1)requestAnimationFrame(st)};if(matchMedia('(prefers-reduced-motion:no-preference)').matches&&!document.body.classList.contains('noanim'))requestAnimationFrame(st)}}
  }
- UI.prev={mode:S.mode,loc:S.loc,hp:hp0,day:S.day,key,cells,cstate:c&&c.state,ld:S.links.map(l=>l.done),aa:S.arts.map(a=>a.active)};
+ sfxDiff(P,c);
+ UI.prev={mode:S.mode,loc:S.loc,hp:hp0,day:S.day,cl:Object.keys(S.cleared).length,res:c&&c.res?c.res.slice():null,key,cells,cstate:c&&c.state,ld:S.links.map(l=>l.done),aa:S.arts.map(a=>a.active)};
  }catch(e){}
  if(S.ctx)S.ctx.fresh=false;
  if(fa){const el=document.querySelector(`[data-act="${fa}"][data-arg="${fg}"]:not([disabled])`)||document.querySelector('#stage .btn.main,#stage .cell.open');if(el)el.focus({preventScroll:true})}}
 
-const OPT=(()=>{try{return Object.assign({anim:true,big:false,tip:true,easy:false,ios:false,light:false},(o=>o.v===2?o:Object.assign(o,{ios:false,light:false,v:2}))(JSON.parse(localStorage.getItem('utopia-opts')||'{}')))}catch(e){return{anim:true,big:false,tip:true,easy:false,ios:false,light:false}}})();
+const OPT=(()=>{try{return Object.assign({anim:true,big:false,tip:true,easy:false,ios:false,light:false,sound:true},(o=>o.v===2?o:Object.assign(o,{ios:false,light:false,v:2}))(JSON.parse(localStorage.getItem('utopia-opts')||'{}')))}catch(e){return{anim:true,big:false,tip:true,easy:false,ios:false,light:false,sound:true}}})();
 UI.splash=true;UI.sv='main';
 function saveOpt(){try{localStorage.setItem('utopia-opts',JSON.stringify(Object.assign({v:2},OPT)));localStorage.setItem('utopia-tip',OPT.tip?'0':'1')}catch(e){}UI.tipOff=!OPT.tip}
 UI.tipOff=!OPT.tip;
@@ -612,17 +613,61 @@ function renderSplash(){const el=$('splash'),on=UI.splash,inn=UI.psv!==UI.sv||UI
  document.body.classList.toggle('big',OPT.big);document.body.classList.toggle('noanim',!OPT.anim);document.body.classList.toggle('ios',OPT.ios);document.body.classList.toggle('light',OPT.ios&&OPT.light);if(!on)return;
  const v=UI.sv,sw=(k,l,d)=>`<div class="opt2"><div><b>${l}</b><span>${d}</span></div><button class="btn sw" data-act="opt" data-arg="${k}" aria-pressed="${OPT[k]}">${OPT[k]?'On':'Off'}</button></div>`;
  let body;
- if(v==='options')body=`<h2>Options</h2><div class="card panel">${sw('easy','Relaxed mode','For new games: Doomsday starts 3 days later, you begin with 1 of each component, monsters hurt less and die easier, black-outs cost half the days, and the final difficulty is 4 lower.')}${sw('light','Light appearance','Bright iOS look. Turning it on also turns on iOS style.')}${sw('ios','iOS style','Native-style fonts, translucent bars, blue accents and switches. Off gives the classic brass look.')}${sw('anim','Animations','Dice rolls, screen effects and glows.')}${sw('big','Larger text','Bigger type across the game.')}${sw('tip','First-move tip','Show the hint on a new game.')}</div><div class="menu">${btn('Back','sp','main','main')}</div>`;
+ if(v==='options')body=`<h2>Options</h2><div class="card panel">${sw('easy','Relaxed mode','For new games: Doomsday starts 3 days later, you begin with 1 of each component, monsters hurt less and die easier, black-outs cost half the days, and the final difficulty is 4 lower.')}${sw('light','Light appearance','Bright iOS look. Turning it on also turns on iOS style.')}${sw('ios','iOS style','Native-style fonts, translucent bars, blue accents and switches. Off gives the classic brass look.')}${sw('sound','Sound effects','Dice, chimes and hits. Starts after your first tap.')}${sw('anim','Animations','Dice rolls, screen effects and glows.')}${sw('big','Larger text','Bigger type across the game.')}${sw('tip','First-move tip','Show the hint on a new game.')}</div><div class="menu">${btn('Back','sp','main','main')}</div>`;
  else if(v==='credits')body=`<h2>Credits</h2><div class="card panel" style="gap:12px"><p><b>Thank you, Nick Hayes.</b> Utopia Engine is his game: the world, the rules, the regions, the artifacts and Isodoros are all his work. He designed it, drew it and released it as a free print-and-play solitaire dice game in 2010, published by Nevermore Games, and it is still a favourite of solo players. If you enjoy this, please play the original and look up his other games, including the sequel Utopia Engine: Beast Hunter.</p><p><a href="https://pnparcade.com/products/utopia-engine" target="_blank" rel="noopener noreferrer">Get the original free print-and-play game</a></p><p class="small mute">This is an unofficial fan adaptation made for fun. It is not affiliated with or endorsed by Nick Hayes or Nevermore Games, and it is not for sale. Some monster ranges, tracker patterns and link pairings are my reconstruction where the published sheet wasn\u2019t available, so they may differ from the original.</p><p class="small mute">Fonts: Marcellus by Astigmatic and Alegreya Sans by Juan Pablo del Peral, both under the SIL Open Font License.</p></div><div class="menu">${btn('Back','sp','main','main')}</div>`;
  else if(v==='rules')body=`<h2>How to play</h2><div class="card panel"><div class="rules" style="columns:1">${document.querySelector('details.how .rules').innerHTML}</div></div><div class="menu">${btn('Back','sp','main','main')}</div>`;
  else body=`<div><svg width="96" height="96" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="#dcb86a" stroke-width="7" stroke-dasharray="5 4"/><circle cx="20" cy="20" r="9" fill="#13231f" stroke="#dcb86a" stroke-width="2"/><circle cx="20" cy="20" r="3" fill="#6fe0cf"/></svg><h1>Utopia Engine</h1><p class="sub">Wake the engine before Doomsday.</p></div><div class="menu">${hasProg()&&S.mode!=='over'?btn('Continue','cont2','','main')+btn('New game','ng',''):btn('New game','ng','','main')}${btn('Options','sp','options')}${btn('Rules','sp','rules')}${btn('Credits','sp','credits')}</div><p class="small mute">Based on the free game by Nick Hayes</p>`;
  el.innerHTML=`<div class="sp ${inn?'in':''}">${body}</div>`;
  const f=el.querySelector('.btn.main')||el.querySelector('.btn');if(f&&!el.contains(document.activeElement))f.focus({preventScroll:true})}
 A.sp=v=>{UI.splash=true;UI.sv=v||'main'};A.cont2=()=>{UI.splash=false};A.ng=()=>{newGame();UI.news=[];UI.splash=false};A.opt=k=>{OPT[k]=!OPT[k];if(k==='light'&&OPT.light)OPT.ios=true;saveOpt()};
+
+const SFX=(()=>{let ctx,mg,nb;
+ const on=()=>OPT.sound&&!document.hidden;
+ const init=()=>{if(ctx)return ctx;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C();mg=ctx.createGain();mg.gain.value=.55;mg.connect(ctx.destination);nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return ctx};
+ const unlock=()=>{try{init();if(ctx&&ctx.state==='suspended')ctx.resume()}catch(e){}};
+ const T=(f,d,o={})=>{const t0=ctx.currentTime+(o.at||0),os=ctx.createOscillator(),g=ctx.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t0);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t0+d);const v=o.v||.2;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+d);let n=os;if(o.lp){const l=ctx.createBiquadFilter();l.type='lowpass';l.frequency.value=o.lp;os.connect(l);n=l}n.connect(g);g.connect(mg);os.start(t0);os.stop(t0+d+.03)};
+ const N=(d,f,o={})=>{const t0=ctx.currentTime+(o.at||0),s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=nb;fl.type=o.type||'bandpass';fl.frequency.value=f;fl.Q.value=o.q||1.2;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(o.v||.2,t0+.004);g.gain.exponentialRampToValueAtTime(.0001,t0+d);s.connect(fl);fl.connect(g);g.connect(mg);s.start(t0,Math.random()*.5);s.stop(t0+d+.02)};
+ const chime=(f,at=0,v=.16)=>{T(f,.9,{at,v,type:'sine'});T(f*2,.5,{at,v:v*.35,type:'triangle'})};
+ const S2={
+  ui(){T(1400,.025,{type:'square',v:.025})},
+  select(){T(660,.07,{type:'triangle',v:.14});T(990,.08,{at:.045,type:'triangle',v:.1})},
+  roll(){for(let i=0;i<9;i++){const at=i*.04+Math.random()*.03;N(.05,1500+Math.random()*2500,{at,v:.16,q:2});T(180+Math.random()*120,.05,{at,type:'triangle',v:.06})}N(.09,900,{at:.38,v:.1})},
+  place(){T(240,.1,{to:130,v:.3});N(.03,2600,{v:.1})},
+  energy(){T(523,.18,{type:'triangle',v:.14});T(784,.22,{at:.08,type:'triangle',v:.14})},
+  good(){[659,830,988].forEach((f,i)=>chime(f,i*.09))},
+  bad(){T(196,.4,{type:'triangle',v:.2,lp:900});T(147,.55,{at:.17,type:'triangle',v:.2,lp:700})},
+  hurt(){N(.18,320,{type:'lowpass',v:.4,q:.7});T(120,.3,{to:48,type:'sawtooth',v:.2,lp:500})},
+  heal(){T(523,.3,{v:.12});T(659,.3,{at:.1,v:.12});T(784,.5,{at:.2,v:.12})},
+  kill(){T(900,.22,{to:220,type:'square',v:.1,lp:2400});N(.14,1200,{v:.22});chime(523,.12,.12)},
+  activate(){T(220,.7,{to:990,type:'sawtooth',v:.07,lp:1800});chime(880,.55,.14);chime(1320,.65,.1)},
+  link(){chime(784,0,.14);chime(1175,.11,.14)},
+  day(){T(330,.12,{to:250,v:.16});T(165,.2,{at:.04,v:.1})},
+  god(){[1318,1760,2093,2637].forEach((f,i)=>T(f,.6,{at:i*.06,v:.08,type:'sine'}))},
+  win(){[523,659,784,1046,1318].forEach((f,i)=>{chime(f,i*.14,.15)});T(131,1.6,{at:.5,v:.1,type:'triangle',lp:600})},
+  lose(){[220,185,147,110].forEach((f,i)=>T(f,.7,{at:i*.28,v:.17,type:'sawtooth',lp:500}));N(1.2,140,{type:'lowpass',at:.2,v:.25,q:.5})}
+ };
+ return{unlock,play(n){if(!on())return;try{init();if(!ctx)return;if(ctx.state==='suspended'){ctx.resume();return}S2[n]&&S2[n]()}catch(e){}}}
+})();
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>SFX.unlock(),{capture:true}));
+function sfxDiff(P,c){
+ if(!P)return;
+ const hp0=hp();
+ if(S.mode==='over'&&P.mode!=='over'){SFX.play(S.over&&S.over.kind==='win'?'win':'lose');return}
+ if(hp0<P.hp)SFX.play('hurt');else if(hp0>P.hp)SFX.play('heal');
+ if(c&&c.state==='won'&&P.cstate!=='won')SFX.play('kill');
+ if(c&&c.fresh)SFX.play('roll');
+ if(S.mode==='result'&&P.mode!=='result'&&c){try{SFX.play(outcome(finalVal(c))[1]==='bad'?'bad':'good')}catch(e){}}
+ if(c&&c.cells&&P.cells&&P.key===S.mode+':'+(c.li??c.ai??'')&&c.cells.some((v,i)=>P.cells[i]==null&&v!=null))SFX.play('place');
+ if(c&&c.res&&P.res&&c.res.some((v,i)=>P.res[i]==null&&v>0))SFX.play('energy');
+ if(S.arts.some((a,i)=>a.active&&P.aa&&!P.aa[i]))SFX.play('activate');
+ if(S.links.some((l,i)=>l.done&&P.ld&&!P.ld[i]))SFX.play('link');
+ if(Object.keys(S.cleared).length>P.cl)SFX.play('god');
+ if(S.day>P.day)SFX.play('day');
+}
 A.view=v=>{UI.view=v};{const g=A.go,h=A.home;A.go=r=>{UI.view='map';g(r)};A.home=()=>{UI.view='engine';h()}}
 
 function run(act,arg){if(!A[act])return;if(S.mode==='over'&&!['newyes','new','newno','sp','ng','opt','cont2'].includes(act))return;const n0=S.logN||0;A[act](arg);UI.news=act==='newyes'?[]:S.log.slice(0,Math.max(0,Math.min(3,(S.logN||0)-n0)));save();render()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;run(b.dataset.act,b.dataset.arg)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;SFX.play(b.dataset.act==='sel'?'select':(/^(put|sel|view|opt)$/.test(b.dataset.act)?'ui':'ui'));run(b.dataset.act,b.dataset.arg)});
 document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('g[data-act]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();run(b.dataset.act,b.dataset.arg)}});
 document.addEventListener('keydown',e=>{if(UI.splash){if(e.key==='Escape'&&UI.sv!=='main')run('sp','main');return}if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.closest&&e.target.closest('input,textarea,summary'))return;
  if(/^[1-8]$/.test(e.key)){const c=document.querySelector(`#stage .cell[data-arg="${+e.key-1}"]:not([disabled])`);if(c){e.preventDefault();c.click()}}
